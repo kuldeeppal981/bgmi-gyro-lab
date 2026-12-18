@@ -34,6 +34,7 @@ class HS : Service() {
             }
         } else if (start && !running) {
             running = true
+            startedAt = android.os.SystemClock.elapsedRealtime()
             sm = getSystemService(Context.SENSOR_SERVICE) as SensorManager
             val types = intArrayOf(
                 Sensor.TYPE_GYROSCOPE,
@@ -57,7 +58,11 @@ class HS : Service() {
         val open = PendingIntent.getActivity(
             this, 0, Intent(this, FA::class.java), PendingIntent.FLAG_IMMUTABLE
         )
+        val stopIntent = PendingIntent.getForegroundService(
+            this, 1, Intent(this, HS::class.java).putExtra(EXTRA_STOP, true), PendingIntent.FLAG_IMMUTABLE
+        )
         val n = NotificationCompat.Builder(this, CHANNEL)
+            .addAction(0, "Stop", stopIntent)
             .setContentTitle("Gyro Keeper")
             .setContentText("Gyro Keeper is on fire…")
             .setSmallIcon(android.R.drawable.ic_menu_compass)
@@ -84,5 +89,6 @@ class HS : Service() {
         private const val CHANNEL = "gyro_keeper"
         private const val NOTIF_ID = 101
         @Volatile var running = false
+        @Volatile var startedAt = 0L
     }
 }
