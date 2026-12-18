@@ -8,15 +8,15 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.hardware.Sensor
-import android.hardware.SensorEvent
-import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
 
 /** Foreground service that registers the motion sensors so they stay active. */
-class GyroService : Service(), SensorEventListener {
+class HS : Service() {
+
+    private val listener = Y5()
 
     private lateinit var sm: SensorManager
 
@@ -28,7 +28,7 @@ class GyroService : Service(), SensorEventListener {
         if (stop) {
             if (running) {
                 running = false
-                sm.unregisterListener(this)
+                sm.unregisterListener(listener)
                 stopForeground(STOP_FOREGROUND_REMOVE)
                 stopSelf()
             }
@@ -41,7 +41,7 @@ class GyroService : Service(), SensorEventListener {
                 Sensor.TYPE_ACCELEROMETER,
                 Sensor.TYPE_GRAVITY,
             )
-            for (t in types) sm.getDefaultSensor(t)?.let { sm.registerListener(this, it, 0) }
+            for (t in types) sm.getDefaultSensor(t)?.let { sm.registerListener(listener, it, 0) }
             showNotification()
         }
         return START_STICKY
@@ -55,7 +55,7 @@ class GyroService : Service(), SensorEventListener {
             )
         }
         val open = PendingIntent.getActivity(
-            this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
+            this, 0, Intent(this, FA::class.java), PendingIntent.FLAG_IMMUTABLE
         )
         val n = NotificationCompat.Builder(this, CHANNEL)
             .setContentTitle("Gyro Keeper")
@@ -74,12 +74,9 @@ class GyroService : Service(), SensorEventListener {
 
     override fun onDestroy() {
         running = false
-        if (::sm.isInitialized) sm.unregisterListener(this)
+        if (::sm.isInitialized) sm.unregisterListener(listener)
         super.onDestroy()
     }
-
-    override fun onSensorChanged(event: SensorEvent?) {}
-    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
 
     companion object {
         const val EXTRA_START = "start"

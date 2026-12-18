@@ -1,4 +1,6 @@
 # Gyro Keeper
-Foreground service that keeps gyroscope-related sensors active so games keep getting gyro input in the background.
-Build: push to GitHub; the Actions workflow produces `GyroKeeper-debug` APK under the run's Artifacts.
+Keeps the gyroscope-related sensors registered through a foreground service (tap to start/stop).
 
+Based on the idea and behavior of **Hyper Gyro** by ianovir (https://ianovir.com/works/mobile/hypergyro/), used with the developer's permission. No ads, no internet access.
+
+Build: GitHub Actions -> "Build APK" -> download `GyroKeeper-debug` from the run's Artifacts.
